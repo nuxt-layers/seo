@@ -58,8 +58,12 @@ export namespace SeoEditorial {
       ({ revision?: number; candidate?: never } | { candidate: Fields; revision?: never })): Promise<Result<PreviewResult>>
     getReceipt(call: Call<E>, input: { id: Id }): Promise<Result<Receipt>>
   }
+  export type Client = { [K in Exclude<keyof Service<unknown>, 'contractVersion'>]: Service<unknown>[K] extends (call: Call<unknown>, input: infer I) => infer R ? (input: I, signal?: AbortSignal) => R : never } & { readonly contractVersion: 1 }
 }
+export declare function createSeoEditorialClient(options: { fetch: typeof fetch; baseUrl: string; headers?: () => Record<string,string> }): SeoEditorial.Client
 ```
+
+The public client uses the typed HTTP mappings below; it accepts no caller, tenant grant or trusted event, never supplies credentials beyond the host's authenticated request mechanism, and preserves source errors/unknown outcomes. The source service remains independently callable on the server. An embedding Editor may display its contextual panel with this client, not reproduce SEO assignment or eligibility checks.
 
 IDs owner-issued opaque; assignment and operation identifiers UUIDv7, scope immutable; correlation UUID, revision positive integer except expectedRevision 0 for create; BCP47 canonical locale; source revision opaque equality. Title 1–200 and description 1–500 Unicode code points, social text same respective bounds; null means inherit, absent means unchanged. Current verified active site binding only, exact source revision and current permissions. Safe allowlisted schema types/facts from the registered source; no raw JSON-LD, untrusted scripts, dynamic schema fetching or arbitrary links. Unknown properties and invalid input reject; no source facts inferred. Current eligibility, policy and mandatory procedures enforced by SEO; unknown authority suppresses. Source permission plus relevant SEO permission applies at every operation. Separate approval and activation; changed source version suspends active assignment until revalidated and activated. Never overwrite active revision; a save produces a draft. Confirmed receipt alone establishes the stated SEO effect. Identical idempotency key/input returns prior receipt after reauthorisation; differing payload conflicts; uncertainty reconcile receipt, never blind retry.
 
