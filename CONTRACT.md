@@ -5,6 +5,24 @@
 
 Target package `@nuxt-layers/seo`, public `SeoEditorial` types at root; the server-only `composeSeo` operation selects the owner providers, and returns a service exposing the selected facet below. A host selects the provider's context panel using its independently authorised composition; not a host-specific SEO service. SEO and source-owner access must both be present. No browser-provided authority. If the optional facet is absent or incompatible, panel disabled; source document stays independently usable.
 
+## Consumed site binding
+
+SEO takes a site's verified origins from Site Hosting (target compatibility 1) through one server-only port, satisfied by Site Hosting's `readSiteOrigins` without a package dependency. It never derives an origin from a request header.
+
+```ts
+export interface SiteOriginsPort {
+  readSiteOrigins(context: unknown, input: { siteId: string }): Promise<
+    | { ok: true; value: { siteId: string; revision: number; asOf: string; primary: string | null;
+        aliases: readonly { origin: string; behaviour: 'redirect' | 'serve' }[];
+        withdrawn: readonly { origin: string; withdrawnAt: string }[]; withdrawnTruncated: boolean } }
+    | { ok: false; error: { code: string } }>
+}
+```
+
+A missing binding, a null `primary` or a failed read suppresses absolute and public artefacts. A name listed in `withdrawn` is removed from them. `revision` is the binding revision recorded with each projection.
+
+## Editorial facet
+
 ```ts
 export namespace SeoEditorial {
   export type Id = string
